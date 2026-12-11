@@ -12,7 +12,7 @@
 2. Paste this line and press Enter:
 
    ```powershell
-   irm https://raw.githubusercontent.com/PineGrove-AI/pinegrove-dev-setup/main/windows/setup.ps1 | iex
+   irm https://raw.githubusercontent.com/PineGrove-AI/dan-technologies/main/windows/setup.ps1 | iex
    ```
 
 3. Windows asks whether to allow the app to make changes. Click **Yes**. The setup continues in a new window.

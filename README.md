@@ -1,4 +1,4 @@
-# PineGrove dev setup
+# PineGrove setup for Dan Technologies
 
 Connects your computer to PineGrove's models: [NetBird](https://netbird.io) gives you access to PineGrove's private network, and [opencode](https://opencode.ai) is the coding tool that talks to the models.
 
@@ -17,7 +17,7 @@ The setup asks for your two keys, connects NetBird, configures opencode and test
 **Windows** (PowerShell):
 
 ```powershell
-irm https://raw.githubusercontent.com/PineGrove-AI/pinegrove-dev-setup/main/windows/setup.ps1 | iex
+irm https://raw.githubusercontent.com/PineGrove-AI/dan-technologies/main/windows/setup.ps1 | iex
 ```
 
 Click **Yes** when Windows asks for administrator rights. The setup continues in a new window.
@@ -25,13 +25,13 @@ Click **Yes** when Windows asks for administrator rights. The setup continues in
 **Mac** (Terminal):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/PineGrove-AI/pinegrove-dev-setup/main/mac/setup.sh | bash
+curl -fsSL https://raw.githubusercontent.com/PineGrove-AI/dan-technologies/main/mac/setup.sh | bash
 ```
 
 **Linux** (as your normal user, not with `sudo`):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/PineGrove-AI/pinegrove-dev-setup/main/linux/setup.sh | bash
+curl -fsSL https://raw.githubusercontent.com/PineGrove-AI/dan-technologies/main/linux/setup.sh | bash
 ```
 
 When it's done, start opencode, send "hello", and pick a model with `/models`.
