@@ -2,7 +2,7 @@
 # PineGrove setup for macOS: NetBird + opencode
 #
 # One-line install (Terminal):
-#   curl -fsSL https://raw.githubusercontent.com/PineGrove-AI/dan-technologies/main/mac/setup.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/PineGrove-AI/pinegrove-dev-setup-dan-technologies/main/mac/setup.sh | bash
 # Or from a downloaded copy:
 #   bash setup.sh
 #

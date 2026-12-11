@@ -1,7 +1,7 @@
 # PineGrove setup for Windows: NetBird + opencode
 #
 # One-line install (PowerShell, no admin needed to start):
-#   irm https://raw.githubusercontent.com/PineGrove-AI/dan-technologies/main/windows/setup.ps1 | iex
+#   irm https://raw.githubusercontent.com/PineGrove-AI/pinegrove-dev-setup-dan-technologies/main/windows/setup.ps1 | iex
 # Or from a downloaded copy:
 #   powershell -ExecutionPolicy Bypass -File .\setup.ps1
 #
@@ -11,7 +11,7 @@
 # Everything runs inside functions and uses `return`, never `exit`, so running it
 # through `irm | iex` can't close the user's PowerShell window.
 
-$PGScriptUrl = "https://raw.githubusercontent.com/PineGrove-AI/dan-technologies/main/windows/setup.ps1"
+$PGScriptUrl = "https://raw.githubusercontent.com/PineGrove-AI/pinegrove-dev-setup-dan-technologies/main/windows/setup.ps1"
 
 # Home folder of the real user, passed along when the script relaunches as administrator
 $PGUserHome = $null

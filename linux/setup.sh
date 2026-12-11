@@ -4,7 +4,7 @@
 # Run as your normal user, NOT with sudo. NetBird commands use sudo, so you'll be asked for your password.
 #
 # One-line install:
-#   curl -fsSL https://raw.githubusercontent.com/PineGrove-AI/dan-technologies/main/linux/setup.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/PineGrove-AI/pinegrove-dev-setup-dan-technologies/main/linux/setup.sh | bash
 # Or from a downloaded copy:
 #   bash setup.sh
 #

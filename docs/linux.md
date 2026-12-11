@@ -12,7 +12,7 @@
 1. Open a terminal and run this as your normal user, **not** with `sudo`:
 
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/PineGrove-AI/dan-technologies/main/linux/setup.sh | bash
+   curl -fsSL https://raw.githubusercontent.com/PineGrove-AI/pinegrove-dev-setup-dan-technologies/main/linux/setup.sh | bash
    ```
 
 2. Enter your computer password when asked. The script uses `sudo` only for the NetBird commands.
@@ -42,7 +42,7 @@ Check with `sudo netbird status` that it shows connected.
 
 ```bash
 mkdir -p ~/.config/opencode
-curl -fsSL https://raw.githubusercontent.com/PineGrove-AI/dan-technologies/main/config/opencode.json -o ~/.config/opencode/opencode.json
+curl -fsSL https://raw.githubusercontent.com/PineGrove-AI/pinegrove-dev-setup-dan-technologies/main/config/opencode.json -o ~/.config/opencode/opencode.json
 ```
 
 This replaces any existing `opencode.json` in that folder.

@@ -12,7 +12,7 @@
 2. Paste this line and press Enter:
 
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/PineGrove-AI/dan-technologies/main/mac/setup.sh | bash
+   curl -fsSL https://raw.githubusercontent.com/PineGrove-AI/pinegrove-dev-setup-dan-technologies/main/mac/setup.sh | bash
    ```
 
 3. Paste your **NetBird setup key** and press Enter, then your **PineGrove API key** and press Enter. Paste with Cmd+V. Nothing shows while you paste; the script then confirms how many characters it received.
