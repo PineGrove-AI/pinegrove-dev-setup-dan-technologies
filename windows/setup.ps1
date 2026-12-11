@@ -31,9 +31,20 @@ function Invoke-PineGroveSetup {
         Read-Host "Press Enter to close" | Out-Null
     }
 
-    function Read-Secret($prompt) {
-        $secure = Read-Host $prompt -AsSecureString
-        return ([System.Net.NetworkCredential]::new("", $secure).Password).Trim()
+    # Hidden Read-Host reads raw keys in the classic console, so Ctrl+V / right-click
+    # paste often arrive as nothing or a control character. Fall back to the clipboard.
+    function Read-Secret($what) {
+        $secure = Read-Host "Copy your $what (Ctrl+C), then press Enter here" -AsSecureString
+        $value = ([System.Net.NetworkCredential]::new("", $secure).Password) -replace '[\x00-\x1F]', ''
+        if ([string]::IsNullOrWhiteSpace($value)) { $value = "$(Get-Clipboard -Raw)" }
+        $value = $value.Trim()
+        # Keys have no spaces; anything else is a stale clipboard (e.g. the irm command)
+        if ($value -match '\s') {
+            Write-Host "The clipboard doesn't hold a key. Copy the $what and try again." -ForegroundColor Yellow
+            return ""
+        }
+        if ($value) { Write-Host "Got $($value.Length) characters." }
+        return $value
     }
 
     # 0. Relaunch as administrator if needed
@@ -100,9 +111,9 @@ function Invoke-PineGroveSetup {
     if ($status -match "Management:\s+Connected") {
         Write-Host "NetBird is already connected. Skipping NetBird setup." -ForegroundColor Green
     } else {
-        $setupKey = Read-Secret "Paste your NetBird setup key"
+        $setupKey = Read-Secret "NetBird setup key"
         if ([string]::IsNullOrWhiteSpace($setupKey)) {
-            Fail "No setup key entered. Run the setup again and paste the key before pressing Enter."
+            Fail "No setup key received. Run the setup again and copy the key before pressing Enter."
             return
         }
         Write-Host "Connecting NetBird..."
@@ -159,9 +170,13 @@ function Invoke-PineGroveSetup {
     Write-Host "opencode config written to $configPath"
 
     # 3. PineGrove API key, stored in a file next to the config
-    $key = Read-Secret "Paste your PineGrove API key"
+    $key = Read-Secret "PineGrove API key"
     if ([string]::IsNullOrWhiteSpace($key)) {
-        Fail "No API key entered. Run the setup again and paste the key before pressing Enter."
+        Fail "No API key received. Run the setup again and copy the key before pressing Enter."
+        return
+    }
+    if ($key -eq $setupKey) {
+        Fail "That is the NetBird setup key still on the clipboard. Run the setup again and copy the PineGrove API key."
         return
     }
     $keyPath = Join-Path $configDir "pinegrove-key.txt"
