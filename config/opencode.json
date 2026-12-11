@@ -1,0 +1,24 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "pinegrove": {
+      "name": "PineGrove",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://llm.dantech.pinegrove.dk:8443/v1",
+        "apiKey": "{file:~/.config/opencode/pinegrove-key.txt}"
+      },
+      "models": {
+        "qwen3.8-flash-next": {
+          "name": "Qwen3.8 Flash Next",
+          "limit": { "context": 262144, "output": 32768 }
+        },
+        "qwen3.8-flash-next-nothink": {
+          "name": "Qwen3.8 Flash Next (fast, no reasoning)",
+          "limit": { "context": 262144, "output": 32768 }
+        }
+      }
+    }
+  },
+  "model": "pinegrove/qwen3.8-flash-next"
+}
