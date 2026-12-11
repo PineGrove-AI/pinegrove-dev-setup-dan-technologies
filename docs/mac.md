@@ -61,6 +61,7 @@ Quit opencode completely with Cmd+Q, then start it again.
 ## If something goes wrong
 
 - **"NetBird is not installed":** install NetBird, then run the setup again.
+- **"NetBird did not connect within 60 seconds":** the NetBird server rejected the setup key. It may be mistyped, expired, or already used. Ask for a new setup key and run the setup again.
 - **"Authentication Error, No api key passed in" in opencode:** run the setup again, paste the keys, and restart opencode.
 - **The model doesn't show up in opencode:** a background opencode process may still be running. Run `pkill -x opencode`, then start opencode again.
 - **The connection test fails:** run `netbird status` and check that it shows connected.

@@ -67,6 +67,7 @@ Quit opencode completely, also from the system tray by the clock, then start it 
 
 - **Windows blocks the script:** run the one-line command again from a new PowerShell window, or use the manual setup.
 - **"NetBird is not installed":** install NetBird, then run the setup again.
+- **"NetBird did not connect within 60 seconds":** the NetBird server rejected the setup key. It may be mistyped, expired, or already used. Ask for a new setup key and run the setup again.
 - **"Authentication Error, No api key passed in" in opencode:** run the setup again, paste the keys, and restart opencode.
 - **The model doesn't show up in opencode:** quit opencode completely. If that doesn't help, end every opencode process in Task Manager and start it again.
 - **The connection test fails:** run `netbird status` and check that it shows connected.

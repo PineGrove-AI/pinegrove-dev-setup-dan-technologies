@@ -136,8 +136,16 @@ function Invoke-PineGroveSetup {
             return
         }
         Write-Host "Connecting NetBird..."
-        & $netbird up --management-url $ManagementUrl --setup-key $setupKey
-        if ($LASTEXITCODE -ne 0) {
+        # `netbird up` retries a rejected setup key forever, so give it 60 seconds
+        $proc = Start-Process $netbird -ArgumentList "up", "--management-url", $ManagementUrl, "--setup-key", $setupKey -NoNewWindow -PassThru
+        $null = $proc.Handle  # without this, ExitCode stays empty
+        if (-not $proc.WaitForExit(60000)) {
+            Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+            & $netbird down 2>&1 | Out-Null
+            Fail "NetBird did not connect within 60 seconds. The setup key is probably invalid, expired or already used. Ask for a new setup key and run the setup again."
+            return
+        }
+        if ($proc.ExitCode -ne 0) {
             Fail "NetBird could not connect. Check the setup key and try again."
             return
         }

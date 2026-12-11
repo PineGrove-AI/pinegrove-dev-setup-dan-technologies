@@ -65,7 +65,20 @@ else
         exit 1
     fi
     echo "Connecting NetBird..."
-    if ! "$NETBIRD" up --management-url "$MANAGEMENT_URL" --setup-key "$SETUP_KEY"; then
+    # `netbird up` retries a rejected setup key forever, so give it 60 seconds
+    "$NETBIRD" up --management-url "$MANAGEMENT_URL" --setup-key "$SETUP_KEY" &
+    NB_PID=$!
+    for _ in $(seq 60); do
+        kill -0 "$NB_PID" 2>/dev/null || break
+        sleep 1
+    done
+    if kill -0 "$NB_PID" 2>/dev/null; then
+        kill "$NB_PID" 2>/dev/null; wait "$NB_PID" 2>/dev/null
+        "$NETBIRD" down >/dev/null 2>&1
+        red "NetBird did not connect within 60 seconds. The setup key is probably invalid, expired or already used. Ask for a new setup key and run the script again."
+        exit 1
+    fi
+    if ! wait "$NB_PID"; then
         red "NetBird could not connect. Check the setup key and try again."
         exit 1
     fi

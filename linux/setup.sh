@@ -79,7 +79,14 @@ else
         exit 1
     fi
     echo "Connecting NetBird..."
-    if ! sudo "$NETBIRD" up --management-url "$MANAGEMENT_URL" --setup-key "$SETUP_KEY"; then
+    # `netbird up` retries a rejected setup key forever, so give it 60 seconds
+    sudo timeout 60 "$NETBIRD" up --management-url "$MANAGEMENT_URL" --setup-key "$SETUP_KEY"
+    RC=$?
+    if [ "$RC" -eq 124 ]; then
+        sudo "$NETBIRD" down >/dev/null 2>&1
+        red "NetBird did not connect within 60 seconds. The setup key is probably invalid, expired or already used. Ask for a new setup key and run the script again."
+        exit 1
+    elif [ "$RC" -ne 0 ]; then
         red "NetBird could not connect. Check the setup key and try again."
         exit 1
     fi
