@@ -31,11 +31,30 @@ function Invoke-PineGroveSetup {
         Read-Host "Press Enter to close" | Out-Null
     }
 
-    # Hidden Read-Host reads raw keys in the classic console, so Ctrl+V / right-click
-    # paste often arrive as nothing or a control character. Fall back to the clipboard.
+    # Hidden input read key by key: Read-Host -AsSecureString in the classic console
+    # gets Ctrl+V as a raw control key, so paste from the clipboard ourselves.
+    # Right-click paste arrives as ordinary keys. Enter on an empty line also
+    # takes the clipboard, for anyone who just copied the key.
     function Read-Secret($what) {
-        $secure = Read-Host "Copy your $what (Ctrl+C), then press Enter here" -AsSecureString
-        $value = ([System.Net.NetworkCredential]::new("", $secure).Password) -replace '[\x00-\x1F]', ''
+        Write-Host "Paste your $what (Ctrl+V or right-click), then press Enter: " -NoNewline
+        $value = ""
+        while ($true) {
+            $k = [Console]::ReadKey($true)
+            if ($k.Key -eq "Enter") { break }
+            if ($k.Key -eq "Backspace") {
+                if ($value.Length) { $value = $value.Substring(0, $value.Length - 1); Write-Host "`b `b" -NoNewline }
+                continue
+            }
+            $added = ""
+            if ($k.KeyChar -eq [char]22 -or ($k.Key -eq "V" -and ($k.Modifiers -band [ConsoleModifiers]::Control))) {
+                $added = "$(Get-Clipboard -Raw)".Trim()
+            } elseif (-not [char]::IsControl($k.KeyChar)) {
+                $added = "$($k.KeyChar)"
+            }
+            $value += $added
+            Write-Host ("*" * $added.Length) -NoNewline
+        }
+        Write-Host ""
         if ([string]::IsNullOrWhiteSpace($value)) { $value = "$(Get-Clipboard -Raw)" }
         $value = $value.Trim()
         # Keys have no spaces; anything else is a stale clipboard (e.g. the irm command)

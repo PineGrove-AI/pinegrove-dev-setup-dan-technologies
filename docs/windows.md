@@ -16,7 +16,7 @@
    ```
 
 3. Windows asks whether to allow the app to make changes. Click **Yes**. The setup continues in a new window.
-4. When asked, copy your **NetBird setup key** (select it and press Ctrl+C), then press Enter in the setup window. Do the same for your **PineGrove API key**. The script reads each key from the clipboard and confirms how many characters it received. If you prefer, you can type the key instead.
+4. Paste your **NetBird setup key** and press Enter, then your **PineGrove API key** and press Enter. Paste with Ctrl+V or right-click. Each character shows as `*`, and the script confirms how many characters it received. If paste does nothing, copy the key and just press Enter: the script reads it from the clipboard.
 5. If opencode is running, the script offers to close it. Answer **Y**, so opencode picks up the new settings.
 6. Start opencode, send "hello", and pick a model with `/models`. The default is **Qwen3.8 Flash Next**.
 
