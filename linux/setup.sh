@@ -11,6 +11,7 @@
 # Assumes NetBird (https://app.netbird.io/install) and opencode (https://opencode.ai) are installed.
 
 MANAGEMENT_URL="https://dantech.pinegrove.dk"
+NETBIRD_PROFILE="pinegrove-dantech"
 MODELS_URL="https://llm.dantech.pinegrove.dk:8443/v1/models"
 CONFIG_DIR="$HOME/.config/opencode"
 
@@ -69,13 +70,43 @@ if ! sudo -v </dev/tty; then
     exit 1
 fi
 
-if sudo "$NETBIRD" status 2>&1 | grep -Eq "Management:[[:space:]]+Connected"; then
-    green "NetBird is already connected. Skipping NetBird setup."
+# Use a dedicated NetBird profile, so an existing NetBird setup is left alone
+if ! PROFILES="$(sudo "$NETBIRD" profile list 2>&1)"; then
+    red "NetBird profiles are not available: $PROFILES"
+    red "Update NetBird from https://app.netbird.io/install and make sure it is running, then run this script again."
+    exit 1
+fi
+NB_STATUS="$(sudo "$NETBIRD" status 2>&1)"
+NB_ACTIVE="$(printf '%s\n' "$NB_STATUS" | sed -n 's/^Profile:[[:space:]]*//p')"
+if printf '%s\n' "$NB_STATUS" | grep -Eq "Management:[[:space:]]+Connected"; then NB_CONNECTED=1; else NB_CONNECTED=0; fi
+
+if [ "$NB_ACTIVE" = "$NETBIRD_PROFILE" ] && [ "$NB_CONNECTED" -eq 1 ]; then
+    green "NetBird is already connected to PineGrove. Skipping NetBird setup."
 else
+    if [ "$NB_CONNECTED" -eq 1 ]; then
+        yellow "NetBird is connected with another profile (${NB_ACTIVE:-unknown})."
+        yellow "PineGrove gets its own profile ($NETBIRD_PROFILE). NetBird runs one profile at a time, so the other connection will be disconnected."
+        yellow "To switch back later: sudo netbird profile select ${NB_ACTIVE:-<name>} && sudo netbird up"
+        if ! ask_yes "Continue?"; then
+            red "Stopped. Nothing was changed."
+            exit 1
+        fi
+    fi
     read_secret "Paste your NetBird setup key"
     SETUP_KEY="$SECRET"
     if [ -z "$SETUP_KEY" ]; then
         red "No setup key entered. Run the script again and paste the key before pressing Enter."
+        exit 1
+    fi
+    sudo "$NETBIRD" down >/dev/null 2>&1
+    if ! printf '%s\n' "$PROFILES" | awk 'NR > 1 { print $1 }' | grep -qxF "$NETBIRD_PROFILE"; then
+        if ! sudo "$NETBIRD" profile add "$NETBIRD_PROFILE" >/dev/null; then
+            red "Could not create the NetBird profile $NETBIRD_PROFILE."
+            exit 1
+        fi
+    fi
+    if ! sudo "$NETBIRD" profile select "$NETBIRD_PROFILE" >/dev/null; then
+        red "Could not switch NetBird to the profile $NETBIRD_PROFILE."
         exit 1
     fi
     echo "Connecting NetBird..."
