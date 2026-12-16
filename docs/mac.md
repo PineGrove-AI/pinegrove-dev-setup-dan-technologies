@@ -27,15 +27,18 @@ Use these steps if the script doesn't work.
 
 ### 1. Connect NetBird
 
-Paste these three lines in Terminal with your own setup key on the second line, and press Enter:
+Paste these lines in Terminal with your own setup key on the second line, and press Enter:
 
 ```bash
 URL="https://dantech.pinegrove.dk"
 KEY="<YOUR SETUP KEY>"
+netbird down
+netbird profile add pinegrove-dantech
+netbird profile select pinegrove-dantech
 netbird up --management-url $URL --setup-key $KEY
 ```
 
-Check with `netbird status` that it shows connected.
+Check with `netbird status` that it shows connected and `Profile: pinegrove-dantech`. PineGrove uses its own NetBird profile, so any other NetBird setup you have stays as it was. NetBird runs one profile at a time; to switch back, run `netbird profile select <your other profile> && netbird up`.
 
 ### 2. Add the opencode config
 
@@ -61,6 +64,7 @@ Quit opencode completely with Cmd+Q, then start it again.
 ## If something goes wrong
 
 - **"NetBird is not installed":** install NetBird, then run the setup again.
+- **"NetBird profiles are not available":** your NetBird is too old or not running. Update it from [app.netbird.io/install](https://app.netbird.io/install) and run the setup again.
 - **"NetBird did not connect within 60 seconds":** the NetBird server rejected the setup key. It may be mistyped, expired, or already used. Ask for a new setup key and run the setup again.
 - **"Authentication Error, No api key passed in" in opencode:** run the setup again, paste the keys, and restart opencode.
 - **The model doesn't show up in opencode:** a background opencode process may still be running. Run `pkill -x opencode`, then start opencode again.

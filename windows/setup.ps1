@@ -24,6 +24,7 @@ function Invoke-PineGroveSetup {
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
     $ManagementUrl = "https://dantech.pinegrove.dk"
+    $NetbirdProfile = "pinegrove-dantech"
     $ModelsUrl     = "https://llm.dantech.pinegrove.dk:8443/v1/models"
 
     function Fail($msg) {
@@ -126,13 +127,45 @@ function Invoke-PineGroveSetup {
 
     # Native commands may write to stderr; don't let that stop the script
     $ErrorActionPreference = "Continue"
+    # Use a dedicated NetBird profile, so an existing NetBird setup is left alone
+    $profiles = (& $netbird profile list 2>&1 | Out-String)
+    if ($LASTEXITCODE -ne 0) {
+        Fail "NetBird profiles are not available: $profiles`nUpdate NetBird from https://app.netbird.io/install and make sure it is running, then run the setup again."
+        return
+    }
     $status = (& $netbird status 2>&1 | Out-String)
-    if ($status -match "Management:\s+Connected") {
-        Write-Host "NetBird is already connected. Skipping NetBird setup." -ForegroundColor Green
+    $active = if ($status -match "(?m)^Profile:\s*(\S+)") { $Matches[1] } else { "" }
+    $connected = $status -match "Management:\s+Connected"
+    if ($connected -and $active -eq $NetbirdProfile) {
+        Write-Host "NetBird is already connected to PineGrove. Skipping NetBird setup." -ForegroundColor Green
     } else {
+        if ($connected) {
+            $shown = if ($active) { $active } else { "<name>" }
+            Write-Host "NetBird is connected with another profile ($shown)." -ForegroundColor Yellow
+            Write-Host "PineGrove gets its own profile ($NetbirdProfile). NetBird runs one profile at a time, so the other connection will be disconnected." -ForegroundColor Yellow
+            Write-Host "To switch back later: netbird profile select $shown; netbird up" -ForegroundColor Yellow
+            if ((Read-Host "Continue? [Y/n]") -match "^[nN]") {
+                Fail "Stopped. Nothing was changed."
+                return
+            }
+        }
         $setupKey = Read-Secret "NetBird setup key"
         if ([string]::IsNullOrWhiteSpace($setupKey)) {
             Fail "No setup key received. Run the setup again and copy the key before pressing Enter."
+            return
+        }
+        & $netbird down 2>&1 | Out-Null
+        $known = $profiles -split "`r?`n" | Select-Object -Skip 1 | ForEach-Object { ($_.Trim() -split "\s+")[0] }
+        if ($known -notcontains $NetbirdProfile) {
+            & $netbird profile add $NetbirdProfile 2>&1 | Out-Null
+            if ($LASTEXITCODE -ne 0) {
+                Fail "Could not create the NetBird profile $NetbirdProfile."
+                return
+            }
+        }
+        & $netbird profile select $NetbirdProfile 2>&1 | Out-Null
+        if ($LASTEXITCODE -ne 0) {
+            Fail "Could not switch NetBird to the profile $NetbirdProfile."
             return
         }
         Write-Host "Connecting NetBird..."

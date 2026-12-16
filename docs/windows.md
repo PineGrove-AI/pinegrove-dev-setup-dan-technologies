@@ -28,15 +28,18 @@ Use these steps if the script doesn't work.
 
 ### 1. Connect NetBird
 
-Open PowerShell **as administrator** (right-click PowerShell, then **Run as administrator**). Paste these three lines with your own setup key on the second line, and press Enter:
+Open PowerShell **as administrator** (right-click PowerShell, then **Run as administrator**). Paste these lines with your own setup key on the second line, and press Enter:
 
 ```powershell
 $url = "https://dantech.pinegrove.dk"
 $key = "<YOUR SETUP KEY>"
+netbird down
+netbird profile add pinegrove-dantech
+netbird profile select pinegrove-dantech
 netbird up --management-url $url --setup-key $key
 ```
 
-Check with `netbird status` that it shows connected.
+Check with `netbird status` that it shows connected and `Profile: pinegrove-dantech`. PineGrove uses its own NetBird profile, so any other NetBird setup you have stays as it was. NetBird runs one profile at a time; to switch back, run `netbird profile select <your other profile>; netbird up`.
 
 ### 2. Add the opencode config
 
@@ -67,6 +70,7 @@ Quit opencode completely, also from the system tray by the clock, then start it 
 
 - **Windows blocks the script:** run the one-line command again from a new PowerShell window, or use the manual setup.
 - **"NetBird is not installed":** install NetBird, then run the setup again.
+- **"NetBird profiles are not available":** your NetBird is too old or not running. Update it from [app.netbird.io/install](https://app.netbird.io/install) and run the setup again.
 - **"NetBird did not connect within 60 seconds":** the NetBird server rejected the setup key. It may be mistyped, expired, or already used. Ask for a new setup key and run the setup again.
 - **"Authentication Error, No api key passed in" in opencode:** run the setup again, paste the keys, and restart opencode.
 - **The model doesn't show up in opencode:** quit opencode completely. If that doesn't help, end every opencode process in Task Manager and start it again.
